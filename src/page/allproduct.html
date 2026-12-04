@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>All Products | Admin Panel</title>
+  <link href="../css/tailwind.css" rel="stylesheet">
+  <script src="../js/data.js" defer></script>
+  <script src="../js/allproduct.js" defer></script>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased">
+  <div class="flex min-h-screen flex-col md:flex-row">
+    <aside class="flex w-full shrink-0 flex-col bg-slate-900 text-slate-100 md:w-64">
+      <div class="flex h-16 items-center border-b border-slate-800 px-6">
+        <span class="text-xl font-bold tracking-wider text-indigo-400">ADMIN<span class="text-white">PANEL</span></span>
+      </div>
+
+      <nav class="flex-1 space-y-2 px-4 py-6">
+        <a href="./deshbord.html" class="flex items-center gap-3 rounded-lg px-4 py-2.5 text-slate-300 transition hover:bg-slate-800 hover:text-white">
+          Dashboard
+        </a>
+        <a href="./addprodect.html" class="flex items-center gap-3 rounded-lg px-4 py-2.5 text-slate-300 transition hover:bg-slate-800 hover:text-white">
+          Add Product
+        </a>
+        <a href="./allproduct.html" aria-current="page" class="flex items-center gap-3 rounded-lg bg-indigo-600 px-4 py-2.5 font-medium text-white">
+          All Products
+        </a>
+        <a href="./allorder.html" class="flex items-center gap-3 rounded-lg px-4 py-2.5 text-slate-300 transition hover:bg-slate-800 hover:text-white">
+          All Orders
+        </a>
+      </nav>
+
+      <div class="border-t border-slate-800 p-4">
+        <a href="#" class="flex items-center gap-3 px-4 py-2 text-sm text-slate-400 transition hover:text-white">
+          Logout
+        </a>
+      </div>
+    </aside>
+
+    <main class="min-w-0 flex-1">
+      <header class="flex h-16 items-center justify-between border-b border-slate-200 bg-white px-5 sm:px-8">
+        <div>
+          <p class="text-sm text-slate-500">Catalog</p>
+          <h1 class="font-semibold text-slate-800">All Products</h1>
+        </div>
+        <div class="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-600 text-sm font-semibold text-white" aria-label="User: JD">
+          JD
+        </div>
+      </header>
+
+      <div class="mx-auto max-w-6xl p-5 sm:p-8">
+        <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight text-slate-900">Product inventory</h2>
+            <p class="mt-1 text-sm text-slate-500">View the products saved in your catalog.</p>
+          </div>
+          <div class="flex items-center gap-4">
+            <span id="productsCount" class="text-sm text-slate-500">0 products</span>
+            <a href="./addprodect.html" class="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-200">
+              Add Product
+            </a>
+          </div>
+        </div>
+
+        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[850px] text-left">
+              <thead class="border-b border-slate-200 bg-slate-50">
+                <tr class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  <th scope="col" class="px-6 py-3.5">Product</th>
+                  <th scope="col" class="px-6 py-3.5">SKU</th>
+                  <th scope="col" class="px-6 py-3.5">Category</th>
+                  <th scope="col" class="px-6 py-3.5">Price</th>
+                  <th scope="col" class="px-6 py-3.5">Stock</th>
+                  <th scope="col" class="px-6 py-3.5 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="productsTableBody" class="divide-y divide-slate-100">
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

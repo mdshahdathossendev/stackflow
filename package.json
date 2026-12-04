@@ -1,0 +1,12 @@
+{
+  "scripts": {
+    "build": "tailwindcss -i ./src/css/desbord.css -o ./src/css/tailwind.css",
+    "dev": "tailwindcss -i ./src/css/desbord.css -o ./src/css/tailwind.css --watch"
+  },
+  "dependencies": {
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5"
+  }
+}
