@@ -1,3 +1,8 @@
+const dashboardLoading = document.getElementById("dashboardLoading");
+const dashboardError = document.getElementById("dashboardError");
+const dashboardContent = document.getElementById("dashboardContent");
+
+function initializeDashboard() {
 const products = window.ProductStore.getAllProducts();
 const orders = window.OrderStore.getAllOrders();
 const lowStockLimit = 5;
@@ -146,3 +151,14 @@ document.getElementById("lowStockProducts").textContent = String(
 
 renderRecentOrders();
 renderTopSellingProducts();
+}
+
+try {
+  initializeDashboard();
+  dashboardLoading.hidden = true;
+  dashboardContent.hidden = false;
+} catch (error) {
+  dashboardLoading.hidden = true;
+  dashboardError.textContent = `Unable to load dashboard: ${error instanceof Error ? error.message : String(error)}`;
+  dashboardError.hidden = false;
+}

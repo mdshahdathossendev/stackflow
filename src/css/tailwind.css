@@ -12,6 +12,7 @@
     --color-amber-700: oklch(55.5% 0.163 48.998);
     --color-emerald-50: oklch(97.9% 0.021 166.113);
     --color-emerald-100: oklch(95% 0.052 163.051);
+    --color-emerald-200: oklch(90.5% 0.093 164.15);
     --color-emerald-600: oklch(59.6% 0.145 163.225);
     --color-emerald-700: oklch(50.8% 0.118 165.612);
     --color-emerald-800: oklch(43.2% 0.095 166.913);
@@ -249,6 +250,12 @@
   .m-0 {
     margin: 0px;
   }
+  .m-5 {
+    margin: calc(var(--spacing) * 5);
+  }
+  .mx-6 {
+    margin-inline: calc(var(--spacing) * 6);
+  }
   .mx-auto {
     margin-inline: auto;
   }
@@ -284,6 +291,9 @@
   }
   .mb-2 {
     margin-bottom: calc(var(--spacing) * 2);
+  }
+  .mb-5 {
+    margin-bottom: calc(var(--spacing) * 5);
   }
   .mb-6 {
     margin-bottom: calc(var(--spacing) * 6);
@@ -526,6 +536,9 @@
   .border-dashed {
     --tw-border-style: dashed;
     border-style: dashed;
+  }
+  .border-emerald-200 {
+    border-color: var(--color-emerald-200);
   }
   .border-indigo-200 {
     border-color: var(--color-indigo-200);
@@ -996,6 +1009,12 @@
   @media (width >= 40rem) {
     .sm\:col-span-2 {
       grid-column: span 2 / span 2;
+    }
+    .sm\:m-8 {
+      margin: calc(var(--spacing) * 8);
+    }
+    .sm\:mx-8 {
+      margin-inline: calc(var(--spacing) * 8);
     }
     .sm\:mt-14 {
       margin-top: calc(var(--spacing) * 14);

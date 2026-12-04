@@ -1,6 +1,16 @@
 const productsTableBody = document.getElementById("productsTableBody");
 const productsCount = document.getElementById("productsCount");
+const productFeedback = document.getElementById("productFeedback");
 const productFilterIds = ["productSearch", "categoryFilter", "stockFilter", "minPrice", "maxPrice", "productSort"];
+
+function showProductFeedback(message, type) {
+  productFeedback.textContent = message;
+  productFeedback.hidden = false;
+  productFeedback.setAttribute("role", type === "error" ? "alert" : "status");
+  productFeedback.className = type === "error"
+    ? "mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+    : "mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700";
+}
 
 function getFilteredProducts(products) {
   const search = document.getElementById("productSearch").value.trim().toLowerCase();
@@ -72,10 +82,29 @@ function createActionLabel(text) {
 }
 
 function renderProducts() {
-  const allProducts = window.ProductStore.getAllProducts();
-  const products = getFilteredProducts(allProducts);
+  let allProducts;
+  let products;
+  try {
+    allProducts = window.ProductStore.getAllProducts();
+    products = getFilteredProducts(allProducts);
+  } catch (error) {
+    productsCount.textContent = "Products unavailable";
+    productsTableBody.replaceChildren();
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 6;
+    cell.className = "px-6 py-12 text-center text-sm text-rose-700";
+    cell.textContent = `Unable to load products: ${error instanceof Error ? error.message : String(error)}`;
+    row.appendChild(cell);
+    productsTableBody.appendChild(row);
+    productsTableBody.setAttribute("aria-busy", "false");
+    showProductFeedback(cell.textContent, "error");
+    return false;
+  }
+
   productsCount.textContent = `Showing ${products.length} of ${allProducts.length} ${allProducts.length === 1 ? "product" : "products"}`;
   productsTableBody.replaceChildren();
+  productsTableBody.setAttribute("aria-busy", "false");
 
   if (products.length === 0) {
     const row = document.createElement("tr");
@@ -87,7 +116,7 @@ function renderProducts() {
       : "No products match these filters.";
     row.appendChild(cell);
     productsTableBody.appendChild(row);
-    return;
+    return true;
   }
 
   const categories = {
@@ -157,8 +186,14 @@ function renderProducts() {
     );
     deleteButton.addEventListener("click", () => {
       if (window.confirm(`Delete "${product.productName || "this product"}"?`)) {
-        window.ProductStore.deleteProduct(product.id);
-        renderProducts();
+        try {
+          window.ProductStore.deleteProduct(product.id);
+          if (renderProducts()) {
+            showProductFeedback("Product deleted successfully.", "success");
+          }
+        } catch (error) {
+          showProductFeedback(`Unable to delete product: ${error instanceof Error ? error.message : String(error)}`, "error");
+        }
       }
     });
 
@@ -167,6 +202,7 @@ function renderProducts() {
     row.append(nameCell, skuCell, categoryCell, priceCell, quantityCell, actionsCell);
     productsTableBody.appendChild(row);
   });
+  return true;
 }
 
 renderProducts();

@@ -1,6 +1,16 @@
 const ordersTableBody = document.getElementById("ordersTableBody");
 const ordersCount = document.getElementById("ordersCount");
+const orderFeedback = document.getElementById("orderFeedback");
 const orderFilterIds = ["orderSearch", "orderStatusFilter", "dateFrom", "dateTo", "minOrderTotal", "maxOrderTotal", "orderSort"];
+
+function showOrderFeedback(message, type) {
+  orderFeedback.textContent = message;
+  orderFeedback.hidden = false;
+  orderFeedback.setAttribute("role", type === "error" ? "alert" : "status");
+  orderFeedback.className = type === "error"
+    ? "mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+    : "mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700";
+}
 
 function createOrderAction(label, className, handler) {
   const button = document.createElement("button");
@@ -59,10 +69,29 @@ function getFilteredOrders(orders) {
 }
 
 function renderOrders() {
-  const allOrders = window.OrderStore.getAllOrders();
-  const orders = getFilteredOrders(allOrders);
+  let allOrders;
+  let orders;
+  try {
+    allOrders = window.OrderStore.getAllOrders();
+    orders = getFilteredOrders(allOrders);
+  } catch (error) {
+    ordersCount.textContent = "Orders unavailable";
+    ordersTableBody.replaceChildren();
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 8;
+    cell.className = "px-6 py-12 text-center text-sm text-rose-700";
+    cell.textContent = `Unable to load orders: ${error instanceof Error ? error.message : String(error)}`;
+    row.appendChild(cell);
+    ordersTableBody.appendChild(row);
+    ordersTableBody.setAttribute("aria-busy", "false");
+    showOrderFeedback(cell.textContent, "error");
+    return false;
+  }
+
   ordersCount.textContent = `Showing ${orders.length} of ${allOrders.length} ${allOrders.length === 1 ? "order" : "orders"}`;
   ordersTableBody.replaceChildren();
+  ordersTableBody.setAttribute("aria-busy", "false");
 
   if (orders.length === 0) {
     const row = document.createElement("tr");
@@ -74,7 +103,7 @@ function renderOrders() {
       : "No orders match these filters.";
     row.appendChild(cell);
     ordersTableBody.appendChild(row);
-    return;
+    return true;
   }
 
   orders.forEach((order) => {
@@ -146,9 +175,11 @@ function renderOrders() {
 
           try {
             window.OrderStore.cancelOrder(order.id);
-            renderOrders();
+            if (renderOrders()) {
+              showOrderFeedback(`Order #${order.id} cancelled and stock restored.`, "success");
+            }
           } catch (error) {
-            window.alert(error.message);
+            showOrderFeedback(`Unable to cancel order: ${error instanceof Error ? error.message : String(error)}`, "error");
           }
         }
       );
@@ -160,9 +191,11 @@ function renderOrders() {
         () => {
           try {
             window.OrderStore.markOrderSuccessful(order.id);
-            renderOrders();
+            if (renderOrders()) {
+              showOrderFeedback(`Order #${order.id} marked successful.`, "success");
+            }
           } catch (error) {
-            window.alert(error.message);
+            showOrderFeedback(`Unable to update order: ${error instanceof Error ? error.message : String(error)}`, "error");
           }
         }
       );
@@ -189,6 +222,7 @@ function renderOrders() {
     row.append(idCell, statusCell, actionsCell, customerCell, productCell, quantityCell, totalCell, dateCell);
     ordersTableBody.appendChild(row);
   });
+  return true;
 }
 
 renderOrders();

@@ -1,5 +1,7 @@
 const productsGrid = document.getElementById("productsGrid");
 const emptyCatalog = document.getElementById("emptyCatalog");
+const productsLoading = document.getElementById("productsLoading");
+const storeError = document.getElementById("storeError");
 const checkoutDialog = document.getElementById("checkoutDialog");
 const checkoutForm = document.getElementById("checkoutForm");
 const checkoutSummary = document.getElementById("checkoutSummary");
@@ -127,10 +129,24 @@ function createProductCard(product) {
 }
 
 function renderProducts() {
-  const products = window.ProductStore.getAllProducts();
-  productsGrid.replaceChildren();
-  emptyCatalog.hidden = products.length > 0;
-  products.forEach((product) => productsGrid.appendChild(createProductCard(product)));
+  try {
+    const products = window.ProductStore.getAllProducts();
+    productsGrid.replaceChildren();
+    products.forEach((product) => productsGrid.appendChild(createProductCard(product)));
+    productsGrid.hidden = false;
+    productsGrid.setAttribute("aria-busy", "false");
+    emptyCatalog.hidden = products.length > 0;
+    productsLoading.hidden = true;
+    storeError.hidden = true;
+  } catch (error) {
+    productsGrid.replaceChildren();
+    productsGrid.hidden = true;
+    productsGrid.setAttribute("aria-busy", "false");
+    emptyCatalog.hidden = true;
+    productsLoading.hidden = true;
+    storeError.textContent = `Unable to load products: ${error instanceof Error ? error.message : String(error)}`;
+    storeError.hidden = false;
+  }
 }
 
 checkoutForm.addEventListener("submit", (event) => {
@@ -153,12 +169,13 @@ checkoutForm.addEventListener("submit", (event) => {
 
     checkoutDialog.close();
     storeMessage.textContent = `Order #${order.id} placed successfully.`;
+    storeError.hidden = true;
     checkoutForm.reset();
     selectedProduct = null;
     selectedQuantity = 0;
     renderProducts();
   } catch (error) {
-    checkoutError.textContent = error.message;
+    checkoutError.textContent = error instanceof Error ? error.message : String(error);
     checkoutError.hidden = false;
   }
 });

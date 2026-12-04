@@ -34,7 +34,9 @@
         <p id="storeMessage" role="status" aria-live="polite" class="text-sm font-medium text-emerald-700"></p>
       </div>
 
-      <div id="productsGrid" class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"></div>
+      <p id="storeError" role="alert" hidden class="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"></p>
+      <p id="productsLoading" role="status" aria-live="polite" class="mb-5 rounded-xl border border-slate-200 bg-white px-4 py-8 text-center text-sm text-slate-500">Loading products...</p>
+      <div id="productsGrid" aria-busy="true" hidden class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"></div>
       <div id="emptyCatalog" hidden class="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
         <h3 class="text-lg font-semibold text-slate-900">No products available yet</h3>
         <p class="mt-2 text-sm text-slate-500">Products added to the catalog will appear here.</p>

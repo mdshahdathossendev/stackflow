@@ -9,3 +9,7 @@ Improve the admin panel on mobile
 
 Test and fix responsive layout issues
 “Check every page at common mobile, tablet, and desktop widths. Fix clipped buttons, overflowing content, cramped controls, and layout breakage. Rebuild the CSS and verify that the existing store and admin features still work.”
+
+Improve UI consistency and user experience
+
+“Improve the overall UI/UX across the entire online store and admin panel. Maintain consistent colors, typography, spacing, buttons, form styles, cards, and navigation. Add clear hover and focus states, proper loading, empty, success, and error states, and ensure the interface feels clean, modern, accessible, and easy to use without removing or breaking any existing functionality.”
