@@ -1,5 +1,6 @@
 const ordersTableBody = document.getElementById("ordersTableBody");
 const ordersCount = document.getElementById("ordersCount");
+const orderFilterIds = ["orderSearch", "orderStatusFilter", "dateFrom", "dateTo", "minOrderTotal", "maxOrderTotal", "orderSort"];
 
 function createOrderAction(label, className, handler) {
   const button = document.createElement("button");
@@ -10,9 +11,57 @@ function createOrderAction(label, className, handler) {
   return button;
 }
 
+function getFilteredOrders(orders) {
+  const search = document.getElementById("orderSearch").value.trim().toLowerCase();
+  const statusFilter = document.getElementById("orderStatusFilter").value;
+  const dateFrom = document.getElementById("dateFrom").value;
+  const dateTo = document.getElementById("dateTo").value;
+  const minTotalValue = document.getElementById("minOrderTotal").value;
+  const maxTotalValue = document.getElementById("maxOrderTotal").value;
+  const minTotal = minTotalValue === "" ? null : Number(minTotalValue);
+  const maxTotal = maxTotalValue === "" ? null : Number(maxTotalValue);
+  const sortBy = document.getElementById("orderSort").value;
+
+  const filteredOrders = orders.filter((order) => {
+    const searchText = [
+      order.id,
+      order.customerName,
+      order.customerPhone,
+      order.customerAddress,
+      order.productName
+    ].join(" ").toLowerCase();
+    const orderTotal = Number(order.total);
+    const orderDate = new Date(order.createdAt);
+    const orderDateKey = Number.isNaN(orderDate.getTime()) ? "" : orderDate.toISOString().slice(0, 10);
+    const orderStatus = String(order.status || "Pending").toLowerCase();
+
+    if (search && !searchText.includes(search)) return false;
+    if (statusFilter && orderStatus !== statusFilter) return false;
+    if (dateFrom && (!orderDateKey || orderDateKey < dateFrom)) return false;
+    if (dateTo && (!orderDateKey || orderDateKey > dateTo)) return false;
+    if (minTotal !== null && (!Number.isFinite(orderTotal) || orderTotal < minTotal)) return false;
+    if (maxTotal !== null && (!Number.isFinite(orderTotal) || orderTotal > maxTotal)) return false;
+    return true;
+  });
+
+  const orderDateValue = (order) => {
+    const date = Date.parse(order.createdAt);
+    return Number.isFinite(date) ? date : 0;
+  };
+  const sortFunctions = {
+    newest: (left, right) => orderDateValue(right) - orderDateValue(left),
+    oldest: (left, right) => orderDateValue(left) - orderDateValue(right),
+    "total-desc": (left, right) => Number(right.total) - Number(left.total),
+    "total-asc": (left, right) => Number(left.total) - Number(right.total)
+  };
+
+  return filteredOrders.sort(sortFunctions[sortBy] || sortFunctions.newest);
+}
+
 function renderOrders() {
-  const orders = window.OrderStore.getAllOrders();
-  ordersCount.textContent = `${orders.length} ${orders.length === 1 ? "order" : "orders"}`;
+  const allOrders = window.OrderStore.getAllOrders();
+  const orders = getFilteredOrders(allOrders);
+  ordersCount.textContent = `Showing ${orders.length} of ${allOrders.length} ${allOrders.length === 1 ? "order" : "orders"}`;
   ordersTableBody.replaceChildren();
 
   if (orders.length === 0) {
@@ -20,7 +69,9 @@ function renderOrders() {
     const cell = document.createElement("td");
     cell.colSpan = 8;
     cell.className = "px-6 py-12 text-center text-sm text-slate-500";
-    cell.textContent = "No orders yet. Orders placed from the storefront will appear here.";
+    cell.textContent = allOrders.length === 0
+      ? "No orders yet. Orders placed from the storefront will appear here."
+      : "No orders match these filters.";
     row.appendChild(cell);
     ordersTableBody.appendChild(row);
     return;
@@ -141,3 +192,19 @@ function renderOrders() {
 }
 
 renderOrders();
+
+orderFilterIds.forEach((id) => {
+  const filter = document.getElementById(id);
+  filter.addEventListener(filter.tagName === "INPUT" ? "input" : "change", renderOrders);
+});
+
+document.getElementById("clearOrderFilters").addEventListener("click", () => {
+  document.getElementById("orderSearch").value = "";
+  document.getElementById("orderStatusFilter").value = "";
+  document.getElementById("dateFrom").value = "";
+  document.getElementById("dateTo").value = "";
+  document.getElementById("minOrderTotal").value = "";
+  document.getElementById("maxOrderTotal").value = "";
+  document.getElementById("orderSort").value = "newest";
+  renderOrders();
+});

@@ -1,5 +1,49 @@
 const productsTableBody = document.getElementById("productsTableBody");
 const productsCount = document.getElementById("productsCount");
+const productFilterIds = ["productSearch", "categoryFilter", "stockFilter", "minPrice", "maxPrice", "productSort"];
+
+function getFilteredProducts(products) {
+  const search = document.getElementById("productSearch").value.trim().toLowerCase();
+  const category = document.getElementById("categoryFilter").value;
+  const stockFilter = document.getElementById("stockFilter").value;
+  const minPriceValue = document.getElementById("minPrice").value;
+  const maxPriceValue = document.getElementById("maxPrice").value;
+  const minPrice = minPriceValue === "" ? null : Number(minPriceValue);
+  const maxPrice = maxPriceValue === "" ? null : Number(maxPriceValue);
+  const sortBy = document.getElementById("productSort").value;
+
+  const filteredProducts = products.filter((product) => {
+    const productSearchText = [
+      product.productName,
+      product.sku,
+      product.description
+    ].join(" ").toLowerCase();
+    const price = Number(product.price);
+    const quantity = Number(product.quantity);
+
+    if (search && !productSearchText.includes(search)) return false;
+    if (category && product.category !== category) return false;
+    if (minPrice !== null && (!Number.isFinite(price) || price < minPrice)) return false;
+    if (maxPrice !== null && (!Number.isFinite(price) || price > maxPrice)) return false;
+    if (stockFilter === "in-stock" && !(quantity > 0)) return false;
+    if (stockFilter === "low" && (!Number.isFinite(quantity) || quantity < 1 || quantity > 5)) return false;
+    if (stockFilter === "out" && !(quantity <= 0)) return false;
+    return true;
+  });
+
+  const sortFunctions = {
+    newest: (left, right) => Number(right.id) - Number(left.id),
+    oldest: (left, right) => Number(left.id) - Number(right.id),
+    "name-asc": (left, right) => String(left.productName || "").localeCompare(String(right.productName || "")),
+    "name-desc": (left, right) => String(right.productName || "").localeCompare(String(left.productName || "")),
+    "price-asc": (left, right) => Number(left.price) - Number(right.price),
+    "price-desc": (left, right) => Number(right.price) - Number(left.price),
+    "stock-asc": (left, right) => Number(left.quantity) - Number(right.quantity),
+    "stock-desc": (left, right) => Number(right.quantity) - Number(left.quantity)
+  };
+
+  return filteredProducts.sort(sortFunctions[sortBy] || sortFunctions.newest);
+}
 
 function createActionIcon(paths) {
   const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -28,8 +72,9 @@ function createActionLabel(text) {
 }
 
 function renderProducts() {
-  const products = window.ProductStore.getAllProducts();
-  productsCount.textContent = `${products.length} ${products.length === 1 ? "product" : "products"}`;
+  const allProducts = window.ProductStore.getAllProducts();
+  const products = getFilteredProducts(allProducts);
+  productsCount.textContent = `Showing ${products.length} of ${allProducts.length} ${allProducts.length === 1 ? "product" : "products"}`;
   productsTableBody.replaceChildren();
 
   if (products.length === 0) {
@@ -37,7 +82,9 @@ function renderProducts() {
     const cell = document.createElement("td");
     cell.colSpan = 6;
     cell.className = "px-6 py-12 text-center text-sm text-slate-500";
-    cell.textContent = "No products yet. Add your first product to see it here.";
+    cell.textContent = allProducts.length === 0
+      ? "No products yet. Add your first product to see it here."
+      : "No products match these filters.";
     row.appendChild(cell);
     productsTableBody.appendChild(row);
     return;
@@ -123,3 +170,18 @@ function renderProducts() {
 }
 
 renderProducts();
+
+productFilterIds.forEach((id) => {
+  const filter = document.getElementById(id);
+  filter.addEventListener(filter.tagName === "INPUT" ? "input" : "change", renderProducts);
+});
+
+document.getElementById("clearProductFilters").addEventListener("click", () => {
+  document.getElementById("productSearch").value = "";
+  document.getElementById("categoryFilter").value = "";
+  document.getElementById("stockFilter").value = "";
+  document.getElementById("minPrice").value = "";
+  document.getElementById("maxPrice").value = "";
+  document.getElementById("productSort").value = "newest";
+  renderProducts();
+});
