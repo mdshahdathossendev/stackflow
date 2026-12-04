@@ -30,10 +30,10 @@ function getSafeImageUrl(value) {
 
 function createProductCard(product) {
   const card = document.createElement("article");
-  card.className = "overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg";
+  card.className = "flex h-[440px] w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg";
 
   const imageArea = document.createElement("div");
-  imageArea.className = "flex h-52 items-center justify-center overflow-hidden bg-slate-100";
+  imageArea.className = "flex h-52 shrink-0 items-center justify-center overflow-hidden bg-slate-100";
   const imageUrl = getSafeImageUrl(product.imageUrl);
   if (imageUrl) {
     const image = document.createElement("img");
@@ -50,10 +50,10 @@ function createProductCard(product) {
   }
 
   const details = document.createElement("div");
-  details.className = "p-5";
+  details.className = "flex flex-1 flex-col p-5";
 
   const category = document.createElement("p");
-  category.className = "text-xs font-semibold uppercase tracking-wide text-indigo-600";
+  category.className = "truncate text-xs font-semibold uppercase tracking-wide text-indigo-600";
   category.textContent = product.category || "Product";
 
   const name = document.createElement("h2");
@@ -73,13 +73,13 @@ function createProductCard(product) {
   const stockCount = Number(product.quantity);
   const stock = document.createElement("span");
   stock.className = stockCount > 0
-    ? "rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700"
-    : "rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-500";
+    ? "whitespace-nowrap rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700"
+    : "whitespace-nowrap rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-500";
   stock.textContent = stockCount > 0 ? `${stockCount} in stock` : "Out of stock";
   priceAndStock.append(price, stock);
 
   const orderControls = document.createElement("div");
-  orderControls.className = "mt-5 flex items-end gap-3";
+  orderControls.className = "mt-auto flex items-end gap-3 pt-5";
   const quantityField = document.createElement("div");
   quantityField.className = "min-w-0 flex-1";
   const quantityLabel = document.createElement("label");

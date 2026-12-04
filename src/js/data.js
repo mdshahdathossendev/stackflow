@@ -120,6 +120,56 @@
     return order;
   }
 
+  function getPendingOrder(orders, orderId) {
+    const order = orders.find((item) => String(item.id) === String(orderId));
+
+    if (!order) {
+      throw new Error(`Order with ID "${orderId}" was not found.`);
+    }
+
+    const status = String(order.status || "Pending");
+    if (status.toLowerCase() !== "pending") {
+      throw new Error(`Order "${orderId}" is already ${status.toLowerCase()}.`);
+    }
+
+    return order;
+  }
+
+  function markOrderSuccessful(orderId) {
+    const orders = getAllOrders();
+    const order = getPendingOrder(orders, orderId);
+    order.status = "Success";
+    order.completedAt = new Date().toISOString();
+    localStorage.setItem(orderStorageKey, JSON.stringify(orders));
+    return order;
+  }
+
+  function cancelOrder(orderId) {
+    const orders = getAllOrders();
+    const order = getPendingOrder(orders, orderId);
+    const products = getAllProducts();
+    const product = products.find((item) => String(item.id) === String(order.productId));
+
+    if (!product) {
+      throw new Error(`Product "${order.productName}" no longer exists, so its stock cannot be restored.`);
+    }
+
+    const quantity = Number(order.quantity);
+    const availableQuantity = Number(product.quantity);
+
+    if (!Number.isInteger(quantity) || quantity < 1 || !Number.isInteger(availableQuantity)) {
+      throw new TypeError("Order or product stock data is invalid; stock was not changed.");
+    }
+
+    product.quantity = availableQuantity + quantity;
+    order.status = "Cancelled";
+    order.cancelledAt = new Date().toISOString();
+
+    localStorage.setItem(productStorageKey, JSON.stringify(products));
+    localStorage.setItem(orderStorageKey, JSON.stringify(orders));
+    return order;
+  }
+
   window.ProductStore = Object.freeze({
     getAllProducts,
     addProduct,
@@ -129,6 +179,8 @@
 
   window.OrderStore = Object.freeze({
     getAllOrders,
-    placeOrder
+    placeOrder,
+    markOrderSuccessful,
+    cancelOrder
   });
 })();
