@@ -1,6 +1,6 @@
 {
   "scripts": {
-    "build": "tailwindcss -i ./src/css/desbord.css -o ./src/css/tailwind.css",
+    "build": "node ./node_modules/@tailwindcss/cli/dist/index.mjs -i ./src/css/desbord.css -o ./src/css/tailwind.css",
     "dev": "tailwindcss -i ./src/css/desbord.css -o ./src/css/tailwind.css --watch"
   },
   "dependencies": {
